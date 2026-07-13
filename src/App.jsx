@@ -16,6 +16,32 @@ function App() {
 
     const [activePage, setActivePage] = useState('dashboard');
     const [currentStreak, setCurrentStreak] = useState(0);
+    const [toasts, setToasts] = useState([]);
+
+    const showToast = (message, type = 'info') => {
+        const id = Date.now();
+        setToasts(prev => [...prev, { id, message, type }]);
+        setTimeout(() => {
+            setToasts(prev => prev.filter(t => t.id !== id));
+        }, 4000);
+    };
+
+    useEffect(() => {
+        const nativeAlert = window.alert;
+        window.alert = (msg) => {
+            let type = 'info';
+            const lower = msg.toLowerCase();
+            if (lower.includes('success') || lower.includes('congratulations') || lower.includes('migrated') || lower.includes('saved!')) {
+                type = 'success';
+            } else if (lower.includes('error') || lower.includes('fail') || lower.includes('please') || lower.includes('need') || lower.includes('disabled') || lower.includes('caution')) {
+                type = 'warning';
+            }
+            showToast(msg, type);
+        };
+        return () => {
+            window.alert = nativeAlert;
+        };
+    }, []);
 
     useEffect(() => {
         supabase.auth.getSession().then(({ data: { session } }) => {
@@ -416,6 +442,16 @@ function App() {
                     />
                 )}
             </main>
+            {toasts.length > 0 && (
+                <div className="toast-container">
+                    {toasts.map(t => (
+                        <div key={t.id} className={`toast toast-${t.type}`}>
+                            <span>{t.message}</span>
+                            <button onClick={() => setToasts(prev => prev.filter(item => item.id !== t.id))}>&times;</button>
+                        </div>
+                    ))}
+                </div>
+            )}
         </div>
     );
 }
