@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-function CodeEditor({ value, onChange, placeholder }) {
+function CodeEditor({ value, onChange, placeholder, disablePaste }) {
     const lineNumbersRef = useRef(null);
     const textareaRef = useRef(null);
 
@@ -33,6 +33,12 @@ function CodeEditor({ value, onChange, placeholder }) {
                 onChange={onChange}
                 onScroll={handleScroll}
                 spellCheck="false"
+                onPaste={(e) => {
+                    if (disablePaste) {
+                        e.preventDefault();
+                        alert("Pasting is disabled for the optimal solution editor to encourage typing practice!");
+                    }
+                }}
             />
         </div>
     );
@@ -261,6 +267,7 @@ function PracticeSession({ questions, setSessionsCompleted, setPracticeHistory, 
                                     placeholder="# Write the optimal implementation here..."
                                     value={userCode}
                                     onChange={(e) => setUserCode(e.target.value)}
+                                    disablePaste={true}
                                 />
                             </div>
                         )}

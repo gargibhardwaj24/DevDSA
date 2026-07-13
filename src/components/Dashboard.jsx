@@ -308,7 +308,7 @@ function Dashboard({ questions, streak, sessionsCount, todayCount, onNavigate })
             <div className="stats-card mt-24">
                 <div className="card-header" style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '16px' }}>
                     <div>
-                        <h3 className="card-title">Problems Database</h3>
+                        <h3 className="card-title">Problem Set</h3>
                         <p className="card-subtitle">Browse and filter your saved questions</p>
                     </div>
                     <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', flexGrow: 1, justifyContent: 'flex-end' }}>
@@ -378,7 +378,7 @@ function Dashboard({ questions, streak, sessionsCount, todayCount, onNavigate })
                                     <td colSpan="4" className="text-center py-20 text-muted">
                                         {questions.length > 0 
                                             ? "No problems match your current filter criteria." 
-                                            : "No problems saved in the database yet. Click \"Add Today's Questions\" to get started."}
+                                            : "No problems saved in the set yet. Click \"Add Today's Questions\" to get started."}
                                     </td>
                                 </tr>
                             )}

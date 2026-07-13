@@ -11,6 +11,7 @@ function Auth() {
 
     const [failedAttempts, setFailedAttempts] = useState(0);
     const [lockoutSeconds, setLockoutSeconds] = useState(0);
+    const [showPassword, setShowPassword] = useState(false);
 
     useEffect(() => {
         if (lockoutSeconds <= 0) return;
@@ -117,19 +118,40 @@ function Auth() {
                                     autoComplete="email"
                                 />
                             </div>
-                            <div className="auth-field">
-                                <label htmlFor="auth-password">Password</label>
-                                <input
-                                    id="auth-password"
-                                    type="password"
-                                    placeholder="••••••••"
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    disabled={loading || lockoutSeconds > 0}
-                                    required
-                                    autoComplete={isSignUp ? 'new-password' : 'current-password'}
-                                />
-                            </div>
+                             <div className="auth-field">
+                                 <label htmlFor="auth-password">Password</label>
+                                 <div style={{ position: 'relative', display: 'flex', alignItems: 'center', width: '100%' }}>
+                                     <input
+                                         id="auth-password"
+                                         type={showPassword ? 'text' : 'password'}
+                                         placeholder="••••••••"
+                                         value={password}
+                                         onChange={(e) => setPassword(e.target.value)}
+                                         disabled={loading || lockoutSeconds > 0}
+                                         required
+                                         autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                                         style={{ width: '100%', paddingRight: '50px' }}
+                                     />
+                                     <button
+                                         type="button"
+                                         onClick={() => setShowPassword(!showPassword)}
+                                         style={{
+                                             position: 'absolute',
+                                             right: '10px',
+                                             background: 'none',
+                                             border: 'none',
+                                             color: '#6a9aac',
+                                             cursor: 'pointer',
+                                             fontSize: '12px',
+                                             fontWeight: '600',
+                                             userSelect: 'none',
+                                             padding: '4px'
+                                         }}
+                                     >
+                                         {showPassword ? 'Hide' : 'Show'}
+                                     </button>
+                                 </div>
+                             </div>
 
                             {lockoutSeconds > 0 && (
                                 <div className="auth-msg auth-msg-warn">

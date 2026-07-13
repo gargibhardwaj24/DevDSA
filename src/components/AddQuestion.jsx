@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 
-function CodeEditor({ value, onChange, placeholder }) {
+function CodeEditor({ value, onChange, placeholder, disablePaste }) {
     const lineNumbersRef = useRef(null);
     const textareaRef = useRef(null);
 
@@ -33,6 +33,12 @@ function CodeEditor({ value, onChange, placeholder }) {
                 onChange={onChange}
                 onScroll={handleScroll}
                 spellCheck="false"
+                onPaste={(e) => {
+                    if (disablePaste) {
+                        e.preventDefault();
+                        alert("Pasting is disabled for the optimal solution editor to encourage typing practice!");
+                    }
+                }}
             />
         </div>
     );
@@ -48,6 +54,31 @@ function AddQuestion({ questions, setQuestions, todayCount, onNavigate, getLocal
     const [difficulty, setDifficulty] = useState('Easy');
     const [selectedTopics, setSelectedTopics] = useState(new Set());
     const [description, setDescription] = useState('');
+    const [availableTopics, setAvailableTopics] = useState(() => {
+        const topicsSet = new Set([
+            "Arrays", "Strings", "Linked Lists", "Trees/Graphs", "Recursion",
+            "Dynamic Programming", "Binary Search", "Two Pointers", "Sorting/Searching", "Stacks/Queues"
+        ]);
+        questions.forEach(q => {
+            if (q.topics) {
+                q.topics.forEach(t => topicsSet.add(t));
+            }
+        });
+        return Array.from(topicsSet);
+    });
+    const [newTagInput, setNewTagInput] = useState('');
+
+    const handleAddCustomTag = () => {
+        const trimmed = newTagInput.trim();
+        if (!trimmed) return;
+        if (!availableTopics.includes(trimmed)) {
+            setAvailableTopics(prev => [...prev, trimmed]);
+        }
+        const nextSelected = new Set(selectedTopics);
+        nextSelected.add(trimmed);
+        setSelectedTopics(nextSelected);
+        setNewTagInput('');
+    };
     
     const [bruteDesc, setBruteDesc] = useState('');
     const [hasBruteCode, setHasBruteCode] = useState(false);
@@ -210,24 +241,56 @@ function AddQuestion({ questions, setQuestions, todayCount, onNavigate, getLocal
                             </div>
                         </div>
 
-                        <div className="form-group">
-                            <label className="form-label">Topic Tags</label>
-                            <div className="topic-chip-selector">
-                                {TOPIC_OPTIONS.map(topic => {
-                                    const isSelected = selectedTopics.has(topic);
-                                    return (
-                                        <button 
-                                            key={topic}
-                                            type="button" 
-                                            className={`topic-chip ${isSelected ? 'selected' : ''}`}
-                                            onClick={() => handleTopicToggle(topic)}
-                                        >
-                                            {topic}
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </div>
+                         <div className="form-group">
+                             <label className="form-label">Topic Tags</label>
+                             <div className="topic-chip-selector" style={{ marginBottom: '10px' }}>
+                                 {availableTopics.map(topic => {
+                                     const isSelected = selectedTopics.has(topic);
+                                     return (
+                                         <button 
+                                             key={topic}
+                                             type="button" 
+                                             className={`topic-chip ${isSelected ? 'selected' : ''}`}
+                                             onClick={() => handleTopicToggle(topic)}
+                                         >
+                                             {topic}
+                                         </button>
+                                     );
+                                 })}
+                             </div>
+                             <div style={{ display: 'flex', gap: '8px' }}>
+                                 <input
+                                     type="text"
+                                     placeholder="Add custom tag..."
+                                     value={newTagInput}
+                                     onChange={(e) => setNewTagInput(e.target.value)}
+                                     style={{
+                                         flexGrow: 1,
+                                         padding: '8px 12px',
+                                         fontSize: '13px',
+                                         border: '1px solid var(--border)',
+                                         borderRadius: 'var(--radius)',
+                                         outline: 'none',
+                                         background: '#fff',
+                                         color: 'var(--text)'
+                                     }}
+                                     onKeyDown={(e) => {
+                                         if (e.key === 'Enter') {
+                                             e.preventDefault();
+                                             handleAddCustomTag();
+                                         }
+                                     }}
+                                 />
+                                 <button
+                                     type="button"
+                                     onClick={handleAddCustomTag}
+                                     className="btn btn-secondary"
+                                     style={{ padding: '8px 14px', fontSize: '13px' }}
+                                 >
+                                     + Add
+                                 </button>
+                             </div>
+                         </div>
 
                         <div className="form-group">
                             <label className="form-label">Problem Statement / Link</label>
@@ -309,6 +372,7 @@ function AddQuestion({ questions, setQuestions, todayCount, onNavigate, getLocal
                                     placeholder="def solve(self, args):&#10;    # Write your optimal code here..."
                                     value={optimalCode}
                                     onChange={(e) => setOptimalCode(e.target.value)}
+                                    disablePaste={true}
                                 />
                             </div>
                         </div>
